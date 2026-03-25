@@ -38,6 +38,16 @@ export default function DashboardLayout({ admin = false }) {
               >
                 Tableau de bord
               </NavLink>
+              <NavLink
+                to="/app/cv-modern"
+                className={({ isActive }) =>
+                  `flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                    isActive ? 'bg-profolio-tealLight/25 text-profolio-tealDark' : 'text-slate-700 hover:bg-profolio-tealLight/15'
+                  }`
+                }
+              >
+                Template Moderne PDF
+              </NavLink>
             </>
           )}
           {admin && (

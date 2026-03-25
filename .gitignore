@@ -17,7 +17,9 @@ __pycache__/
 Backend/.idea/
 
 ### Données / uploads applicatifs
-Backend/media/
+# On garde les assets de templates (préviews + fichiers) dans le repo,
+# mais on ignore les photos utilisateurs (potentiellement sensibles/volumineuses).
+Backend/media/cv_photos/
 
 ### Node / Frontend
 Frontend/node_modules/

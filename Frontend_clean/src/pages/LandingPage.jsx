@@ -3,22 +3,45 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BrandMark } from '../components/brand/BrandMark';
 import * as adminService from '../services/adminService';
+import { config } from '../config';
 
 // Landing page marketing avec mise en avant des templates gratuits/premium.
 
 export default function LandingPage() {
   const [templates, setTemplates] = useState([]);
 
+  const apiOrigin = (() => {
+    // `apiBaseUrl` est typiquement ".../api" ; les médias sont servis sur l'origine ("/media/...").
+    const raw = String(config.apiBaseUrl || '').trim();
+    const withoutApi = raw.replace(/\/api\/?$/i, '');
+    return withoutApi || raw;
+  })();
+
+  const toAbsoluteMediaUrl = (maybeUrl) => {
+    const u = String(maybeUrl || '').trim();
+    if (!u) return null;
+    if (u.startsWith('http://') || u.startsWith('https://')) return u;
+    if (u.startsWith('/')) return `${apiOrigin}${u}`;
+    return `${apiOrigin}/${u}`;
+  };
+
   useEffect(() => {
     adminService
       .listPublicTemplatePreviews()
-      .then((data) => setTemplates((data || []).slice(0, 6)))
+      .then((data) => {
+        const normalized = (data || []).map((t) => ({
+          ...t,
+          preview_image: toAbsoluteMediaUrl(t?.preview_image),
+        }));
+        setTemplates(normalized.slice(0, 6));
+      })
       .catch(() => {
         // fallback local si API indisponible
         setTemplates([
           { id: 'modern', name: 'Modern Pro', tier: 'premium', preview_image: null },
           { id: 'classic', name: 'Classic Clean', tier: 'free', preview_image: null },
-          { id: 'creative', name: 'Creative Gradient', tier: 'premium', preview_image: null }
+          { id: 'creative', name: 'Creative Gradient', tier: 'premium', preview_image: null },
+          { id: 'ca-christine', name: 'CA Christine', tier: 'free', preview_image: null }
         ]);
       });
   }, []);

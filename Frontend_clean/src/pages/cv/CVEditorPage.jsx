@@ -26,13 +26,18 @@ export default function CVEditorPage() {
   const [saving, setSaving] = useState(false);
   const [sectionsOrder, setSectionsOrder] = useState([]);
   const [photoFile, setPhotoFile] = useState(null);
+  const [cvTemplates, setCvTemplates] = useState([]);
 
   useEffect(() => {
     const load = async () => {
       try {
-        const cv = await cvService.getCV(id);
+        const [cv, templates] = await Promise.all([
+          cvService.getCV(id),
+          cvService.listCVTemplates().catch(() => [])
+        ]);
         setCurrentCV(cv);
         setSectionsOrder(cv.sections || []);
+        setCvTemplates(templates || []);
       } catch (e) {
         addToast({ title: 'CV introuvable', message: 'Retournez au dashboard et réessayez.' });
       } finally {
@@ -148,6 +153,9 @@ export default function CVEditorPage() {
     return <div className="text-xs text-slate-400">Chargement de l’éditeur…</div>;
   }
 
+  const selectedTemplateId = Number(currentCV.templateKey);
+  const selectedTemplate = cvTemplates.find((t) => Number(t.id) === selectedTemplateId);
+
   return (
     <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-5 h-[calc(100vh-5.5rem)]">
       {/* Colonne gauche : formulaire + drag & drop */}
@@ -237,20 +245,31 @@ export default function CVEditorPage() {
         <div className="mb-3">
           <label className="text-[11px] text-slate-400">Template</label>
           <div className="mt-1 flex gap-2 flex-wrap">
-            {['modern', 'classic', 'creative-premium'].map((tpl) => (
-              <button
-                key={tpl}
-                type="button"
-                onClick={() => handleTemplateChange(tpl)}
-                className={`px-3 py-1.5 rounded-full border text-[11px] ${
-                  currentCV.templateKey === tpl
-                    ? 'border-profolio-tealDark bg-profolio-tealLight/20 text-profolio-tealDark'
-                    : 'border-slate-200 text-slate-700 hover:border-slate-300'
-                }`}
-              >
-                {tpl.includes('premium') ? `${tpl} 🔒` : tpl}
-              </button>
-            ))}
+            {cvTemplates.length > 0 ? (
+              cvTemplates.map((tpl) => {
+                const isSelected = Number(currentCV.templateKey) === Number(tpl.id);
+                const isLocked = tpl.tier === 'premium' && !tpl.has_access;
+
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    disabled={isLocked}
+                    onClick={() => handleTemplateChange(tpl.id)}
+                    className={`px-3 py-1.5 rounded-full border text-[11px] ${
+                      isSelected
+                        ? 'border-profolio-tealDark bg-profolio-tealLight/20 text-profolio-tealDark'
+                        : 'border-slate-200 text-slate-700 hover:border-slate-300'
+                    } ${isLocked ? 'opacity-60 cursor-not-allowed' : ''}`}
+                  >
+                    {tpl.name || `Template ${tpl.id}`}
+                    {isLocked ? ' 🔒' : ''}
+                  </button>
+                );
+              })
+            ) : (
+              <div className="text-[11px] text-slate-500">Templates indisponibles…</div>
+            )}
           </div>
           <p className="text-[10px] text-slate-500 mt-1">
             Les templates marqués 🔒 peuvent être réservés aux comptes premium (à gérer dans le backend & admin).
@@ -371,7 +390,7 @@ export default function CVEditorPage() {
             <BrandMark size="sm" />
             Prévisualisation live
           </span>
-          <span>Template : {currentCV.templateKey}</span>
+          <span>Template : {selectedTemplate?.name || currentCV.templateKey}</span>
         </div>
         <div className="bg-white/60 rounded-xl p-5 border border-slate-200 shadow-soft text-xs">
           <div className="grid grid-cols-[minmax(0,190px)_minmax(0,1fr)] gap-4">

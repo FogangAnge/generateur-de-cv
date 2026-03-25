@@ -34,9 +34,10 @@ function templateKeyToTemplateId(templateKey) {
 }
 
 function templateIdToTemplateKey(templateId) {
+  // L'UI s'appuie désormais sur l'ID numérique du template (renvoyé par le backend).
   const id = Number(templateId);
-  if (Number.isFinite(id) && id === 2) return 'creative-premium';
-  return 'modern';
+  if (Number.isFinite(id) && id > 0) return id;
+  return 1;
 }
 
 function fromBackendCV(cv) {
@@ -226,6 +227,12 @@ function toBackendCV(payload) {
 export async function listCVs() {
   const { data } = await apiClient.get('/cv/cvs/');
   return (data || []).map(fromBackendCV);
+}
+
+export async function listCVTemplates() {
+  // Auth requis côté backend.
+  const { data } = await apiClient.get('/cv/templates/');
+  return data || [];
 }
 
 export async function getCV(id) {
