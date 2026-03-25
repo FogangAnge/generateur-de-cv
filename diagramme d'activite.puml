@@ -1,0 +1,39 @@
+@startuml
+|Utilisateur|
+start
+:Ouvrir la plateforme;
+:Inscription / Connexion;
+if (Utilisateur existant ?) then (oui)
+  :Se connecter;
+else (non)
+  :Créer un compte;
+endif
+:Accéder au Dashboard;
+fork
+  |Utilisateur|
+  :Créer CV;
+  :Choisir template;
+  :Prévisualiser CV;
+  :Générer PDF;
+  :Créer / Modifier Portfolio;
+  :Lien public + QR code;
+  if (Fonctionnalité premium ?) then (oui)
+    :Sélectionner template / lien / PDF premium;
+    |Paiement|
+    :Payer via Mobile Money / Stripe / PayPal;
+    :Validation paiement;
+    :Débloquer fonctionnalités premium;
+  else (non)
+    :Utiliser fonctionnalités gratuites;
+  endif
+fork again
+  |Admin|
+  :Se connecter en admin;
+  :Voir utilisateurs, CV, portfolios;
+  :Voir transactions;
+  :Statistiques globales;
+  :Logs d'audit (création/modification/suppression);
+  :Gérer templates et permissions;
+end fork
+stop
+@enduml

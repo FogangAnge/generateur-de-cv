@@ -1,0 +1,137 @@
+@startuml
+participant "Utilisateur" as User
+participant "Interface Web" as UI
+participant "Service Auth" as Auth
+participant "Service CV" as CV
+participant "Service Portfolio" as Portfolio
+participant "Service Paiement" as Payment
+participant "Service Admin" as Admin
+participant "Base de données" as DB
+
+== Connexion / Inscription ==
+User -> UI : Ouvrir la plateforme
+UI -> Auth : Afficher page de connexion / inscription
+alt Utilisateur existant
+  User -> Auth : Se connecter (email/mot de passe)
+  Auth -> DB : Vérifier mot de passe
+  alt Mot de passe correct
+    DB --> Auth : Authentification réussie
+    Auth --> UI : Connexion réussie
+  else Mot de passe incorrect
+    DB --> Auth : Échec
+    Auth -> DB : Incrémenter failed_attempts
+    DB --> Auth : failed_attempts mis à jour
+    Auth -> Auth : Vérifier failed_attempts >= 5
+    alt failed_attempts >= 5
+      Auth -> DB : Verrouiller compte
+      DB --> Auth : Compte verrouillé
+      Auth --> UI : Message "Contactez admin pour réactivation"
+      UI --> User : Compte verrouillé
+      note right : Fin du processus
+    else failed_attempts < 5
+      Auth --> UI : Message "Mot de passe incorrect, réessayez"
+      UI --> User : Réessayer connexion
+      note right : Boucle possible
+    end
+  end
+else Nouvel utilisateur
+  User -> Auth : Créer un compte
+  Auth -> DB : Enregistrer utilisateur
+  DB --> Auth : Confirmation
+  Auth --> UI : Compte créé
+end
+UI --> User : Accéder au dashboard
+
+== Parcours Utilisateur ==
+opt Actions utilisateur
+  User -> UI : Créer CV
+  UI -> CV : Créer / mettre à jour CV
+  CV -> DB : Sauvegarder CV
+  DB --> CV : Confirmé
+  UI --> User : CV généré
+
+  User -> UI : Choisir template
+  UI -> CV : Appliquer template
+  CV --> UI : Template appliqué
+  UI --> User : Prévisualiser CV
+
+  User -> UI : Générer PDF
+  UI -> CV : Exporter PDF
+  CV --> UI : PDF généré
+  UI --> User : Télécharger PDF
+
+  User -> UI : Créer / Modifier Portfolio
+  UI -> Portfolio : Créer / mettre à jour portfolio
+  Portfolio -> DB : Sauvegarder portfolio
+  DB --> Portfolio : Confirmé
+  UI --> User : Portfolio mis à jour
+
+  User -> UI : Générer lien public + QR code
+  UI -> Portfolio : Créer lien public + QR
+  Portfolio --> UI : Lien + QR générés
+  UI --> User : Afficher lien + QR
+
+  alt Fonctionnalités premium
+    User -> UI : Sélectionner template/ lien/ PDF premium
+    UI -> Payment : Initier paiement
+    Payment -> Payment : Choix Mobile Money / Stripe / PayPal
+    Payment -> DB : Enregistrer transaction
+    DB --> Payment : Transaction enregistrée
+    Payment --> UI : Paiement validé
+    UI -> Auth : Débloquer fonctionnalités premium
+    Auth -> DB : Mettre à jour statut premium
+    DB --> Auth : Statut mis à jour
+    Auth --> UI : Confirmation premium
+    UI --> User : Accès premium activé
+  else Fonctionnalités gratuites
+    UI --> User : Utiliser fonctionnalités gratuites
+  end
+end
+
+== Parcours Admin ==
+opt Actions admin
+  User -> UI : Se connecter en admin
+  UI -> Admin : Authentifier admin
+  Admin -> DB : Vérifier identifiants
+  DB --> Admin : Résultat
+  Admin --> UI : Authentification réussie
+
+  UI -> Admin : Voir utilisateurs, CV, portfolios
+  Admin -> DB : Récupérer données
+  DB --> Admin : Données
+  Admin --> UI : Afficher données
+
+  UI -> Admin : Voir transactions et revenus
+  Admin -> DB : Récupérer transactions et revenus
+  DB --> Admin : Transactions et revenus
+  Admin --> UI : Afficher transactions et revenus
+
+  UI -> Admin : Voir statistiques globales
+  Admin -> DB : Calculer statistiques
+  DB --> Admin : Statistiques
+  Admin --> UI : Afficher statistiques
+
+  UI -> Admin : Voir logs d'audit
+  Admin -> DB : Récupérer logs
+  DB --> Admin : Logs
+  Admin --> UI : Afficher logs
+
+  UI -> Admin : Gérer templates et permissions
+  Admin -> DB : Mettre à jour templates/permissions
+  DB --> Admin : Confirmé
+  Admin --> UI : Changements appliqués
+
+  alt Comptes verrouillés
+    UI -> Admin : Voir demandes de déverrouillage
+    Admin -> DB : Récupérer demandes
+    DB --> Admin : Demandes
+    Admin --> UI : Afficher demandes
+    Admin -> Admin : Déverrouiller compte / Rejeter demande
+    Admin -> DB : Mettre à jour statut compte
+    DB --> Admin : Statut mis à jour
+    Admin -> UI : Notifier utilisateur
+    UI -> User : Notification (déverrouillé ou rejeté)
+  end
+end
+
+@enduml

@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply font-sans bg-gradient-to-b from-profolio-tealLight/25 via-white to-amber-50/40 text-slate-900 antialiased;
+}
+
+.glass-panel {
+  @apply bg-white/70 border border-slate-200/70 backdrop-blur-xl rounded-2xl shadow-soft;
+}
+
+.glass-panel-dark {
+  @apply bg-slate-900/70 border border-slate-800/60 backdrop-blur-xl rounded-2xl shadow-soft;
+}
+
+.glass-panel-light {
+  @apply bg-white/70 border border-slate-200/70 backdrop-blur-xl rounded-2xl shadow-soft;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+}
+
+.cv-a4-sheet {
+  width: 794px;
+  min-height: 1123px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+  }
+
+  .cv-a4-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+}
+
